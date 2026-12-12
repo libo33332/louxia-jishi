@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>楼下集市 · 校园闲置与互助社区</title>
+<style>
+  :root{
+    --ink:#12141a; --sub:#6b7280; --sub2:#9aa1ad;
+    --line:#e9ebf2; --bg:#f6f7fb; --card:#fff;
+    --brand:#2f5bff; --brand-d:#1e42d6; --brand-l:#eef2ff;
+    --accent:#ff7a45; --green:#0fb87a; --purple:#7c5cff;
+    --shadow:0 6px 24px rgba(18,20,26,.07);
+    --shadow-h:0 14px 38px rgba(18,20,26,.12);
+    --r:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);outline:none}
+  ::selection{background:#d6e0ff}
+
+  /* ============ 顶部导航 ============ */
+  .nav{
+    position:sticky; top:0; z-index:60;
+    background:rgba(255,255,255,.82);
+    backdrop-filter:saturate(160%) blur(14px);
+    -webkit-backdrop-filter:saturate(160%) blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{
+    max-width:1180px; margin:0 auto; padding:0 24px;
+    height:64px; display:flex; align-items:center; gap:28px;
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.2px}
+  .logo-mark{
+    width:32px;height:32px;border-radius:10px;
+    background:linear-gradient(135deg,var(--brand),var(--purple));
+    color:#fff;display:grid;place-items:center;font-size:16px;
+    box-shadow:0 6px 14px rgba(47,91,255,.32);
+  }
+  .nav-links{display:flex;gap:22px;margin-left:6px}
+  .nav-links a{color:var(--sub);font-size:14px;font-weight:500;padding:4px 0;position:relative}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a::after{
+    content:"";position:absolute;left:0;right:0;bottom:-20px;height:2px;
+    background:var(--brand);opacity:0;transition:opacity .2s;
+  }
+  .nav-links a:hover::after{opacity:1}
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .nav-search{
+    display:flex;align-items:center;gap:8px;
+    background:#f1f3f9;border:1px solid transparent;border-radius:12px;
+    padding:8px 12px;width:220px;transition:.2s;
+  }
+  .nav-search:focus-within{background:#fff;border-color:#c9d5ff;box-shadow:0 0 0 4px rgba(47,91,255,.08)}
+  .nav-search input{background:none;border:none;width:100%;font-size:13px}
+  .nav-search svg{flex:none;opacity:.5}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--brand);color:#fff;font-weight:600;font-size:14px;
+    padding:10px 18px;border-radius:12px;transition:.18s;
+    box-shadow:0 6px 16px rgba(47,91,255,.26);
+  }
+  .btn:hover{background:var(--brand-d);transform:translateY(-1px)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{background:#f7f8fc;border-color:#d8dced}
+  .btn.sm{padding:7px 14px;font-size:13px;border-radius:10px;box-shadow:none}
+
+  /* ============ 通用 ============ */
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .sec{padding:56px 0;scroll-margin-top:64px}
+  .sec-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:22px}
+  .sec-head h2{font-size:26px;letter-spacing:-.4px;font-weight:800}
+  .sec-head .desc{color:var(--sub);font-size:13.5px;padding-bottom:4px}
+  .sec-head .more{margin-left:auto;color:var(--brand);font-size:13px;font-weight:600;padding-bottom:5px}
+  .sec-head .more:hover{text-decoration:underline}
+
+  .tag{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;
+  }
+  .t-market{background:#eaf0ff;color:var(--brand)}
+  .t-want{background:#fff0e8;color:#e8621f}
+  .t-help{background:#fff4e0;color:#b57400}
+  .t-ride{background:#e6faf2;color:#0a9c6a}
+  .t-team{background:#f0ecff;color:#6445e0}
+  .t-free{background:#f1f3f9;color:var(--sub)}
+
+  /* ============ Hero ============ */
+  .hero{
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(900px 420px at 78% -10%, #dfe7ff 0%, rgba(223,231,255,0) 62%),
+      radial-gradient(620px 360px at 8% 8%, #ffece2 0%, rgba(255,236,226,0) 60%),
+      linear-gradient(180deg,#fbfcff 0%,var(--bg) 100%);
+    border-bottom:1px solid var(--line);
+  }
+  .hero-in{
+    max-width:1180px;margin:0 auto;padding:64px 24px 56px;
+    display:grid;grid-template-columns:1.12fr .88fr;gap:48px;align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:6px 14px;font-size:12.5px;color:var(--sub);font-weight:500;
+    box-shadow:0 2px 10px rgba(18,20,26,.04);
+  }
+  .eyebrow b{color:var(--brand)}
+  .hero h1{
+    font-size:48px;line-height:1.18;letter-spacing:-1.4px;font-weight:900;
+    margin:20px 0 16px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    background:linear-gradient(120deg,var(--brand),var(--purple) 55%,var(--accent));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lead{color:var(--sub);font-size:16px;max-width:460px;line-height:1.75}
+  .hero-search{
+    margin-top:28px;display:flex;align-items:center;gap:10px;
+    background:#fff;border:1px solid var(--line);border-radius:16px;
+    padding:8px 8px 8px 16px;box-shadow:var(--shadow);max-width:500px;
+  }
+  .hero-search svg{flex:none;opacity:.45}
+  .hero-search input{flex:1;border:none;background:none;font-size:15px;padding:8px 0}
+  .hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .hot-tag{
+    font-size:12.5px;color:var(--sub);background:#fff;border:1px solid var(--line);
+    padding:5px 11px;border-radius:999px;transition:.18s;
+  }
+  .hot-tag:hover{color:var(--brand);border-color:#c9d5ff;background:var(--brand-l)}
+  .stats{display:flex;gap:34px;margin-top:36px}
+  .stat b{display:block;font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .stat span{font-size:12.5px;color:var(--sub2)}
+
+  /* hero 装饰卡片 */
+  .hero-deco{position:relative;height:380px}
+  .mini{
+    position:absolute;width:238px;background:#fff;border-radius:16px;
+    box-shadow:var(--shadow-h);padding:14px;border:1px solid rgba(233,235,242,.9);
+  }
+  .mini .mtop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .mini .mtile{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px}
+  .mini h4{font-size:13.5px;font-weight:700;line-height:1.3}
+  .mini .mprice{color:var(--accent);font-weight:800;font-size:15px}
+  .mini .mmeta{font-size:11.5px;color:var(--sub2);margin-top:2px}
+  .mini.m1{top:8px;left:6%;transform:rotate(-3deg)}
+  .mini.m2{top:118px;right:2%;transform:rotate(2.4deg)}
+  .mini.m3{bottom:6px;left:16%;transform:rotate(-1.6deg)}
+  .g1{background:linear-gradient(135deg,#eaf0ff,#dbe6ff)}
+  .g2{background:linear-gradient(135deg,#e7faf1,#d5f6e7)}
+  .g3{background:linear-gradient(135deg,#fff0e8,#ffe3d3)}
+  .g4{background:linear-gradient(135deg,#f1ecff,#e6ddff)}
+  .g5{background:linear-gradient(135deg,#fdf0f6,#fbe1ee)}
+  .g6{background:linear-gradient(135deg,#eef6ff,#dceeff)}
+  .float-badge{
+    position:absolute;right:6%;top:52px;
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:7px 13px;font-size:12px;font-weight:700;color:var(--green);
+    box-shadow:var(--shadow);display:flex;align-items:center;gap:6px;
+  }
+  .pulse{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(15,184,122,.6);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(15,184,122,0)}100%{box-shadow:0 0 0 0 rgba(15,184,122,0)}}
+
+  /* ============ 四个入口 ============ */
+  .entries{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:-28px;position:relative;z-index:5}
+  .entry{
+    background:#fff;border-radius:var(--r);padding:20px;border:1px solid var(--line);
+    box-shadow:var(--shadow);transition:.2s;display:block;
+  }
+  .entry:hover{transform:translateY(-4px);box-shadow:var(--shadow-h)}
+  .entry .ico{
+    width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+    font-size:21px;margin-bottom:12px;
+  }
+  .entry h3{font-size:15.5px;font-weight:800;margin-bottom:4px}
+  .entry p{font-size:12.5px;color:var(--sub);line-height:1.55}
+  .entry .n{float:right;font-size:11.5px;color:var(--sub2);font-weight:600}
+
+  /* ============ 筛选条 ============ */
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:20px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:7px 15px;font-size:13px;color:var(--sub);font-weight:500;transition:.18s;
+  }
+  .chip:hover{border-color:#cfd6ea;color:var(--ink)}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+  .select{
+    margin-left:auto;background:#fff;border:1px solid var(--line);border-radius:12px;
+    padding:8px 12px;font-size:13px;color:var(--sub);
+  }
+
+  /* ============ 商品卡 ============ */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    transition:.2s;cursor:pointer;display:flex;flex-direction:column;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-h);border-color:#dfe4f2}
+  .thumb{
+    position:relative;height:132px;display:grid;place-items:center;font-size:44px;
+  }
+  .thumb .fav{
+    position:absolute;top:9px;right:9px;width:28px;height:28px;border-radius:50%;
+    background:rgba(255,255,255,.88);display:grid;place-items:center;
+    font-size:14px;color:#b6bcc9;backdrop-filter:blur(4px);transition:.18s;
+  }
+  .thumb .fav:hover{transform:scale(1.12)}
+  .thumb .fav.on{color:#ff4d6d}
+  .cbody{padding:12px 13px 13px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .cbody h3{font-size:13.5px;font-weight:600;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
+  .price{color:#e8621f;font-weight:800;font-size:16px;letter-spacing:-.3px}
+  .price s{color:var(--sub2);font-weight:400;font-size:11.5px;margin-left:4px}
+  .price .unit{font-size:11px;font-weight:600;color:var(--sub)}
+  .meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--sub2);margin-top:auto}
+  .meta .dot{width:3px;height:3px;border-radius:50%;background:#cfd4e0}
+  .who{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub)}
+  .avatar{
+    width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+    font-size:11px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8aa2ff,#5b7cff);
+  }
+  .avatar.a2{background:linear-gradient(135deg,#ffb27a,#ff8a45)}
+  .avatar.a3{background:linear-gradient(135deg,#6ee7b7,#0fb87a)}
+  .avatar.a4{background:linear-gradient(135deg,#b9a8ff,#7c5cff)}
+
+  /* ============ 求购 / 求助 列表 ============ */
+  .list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .row{
+    background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+    display:flex;gap:14px;align-items:flex-start;transition:.2s;cursor:pointer;
+  }
+  .row:hover{transform:translateY(-2px);box-shadow:var(--shadow-h);border-color:#dfe4f2}
+  .row .tag{flex:none;margin-top:2px}
+  .row-main{flex:1;min-width:0}
+  .row-main h3{font-size:14px;font-weight:700;line-height:1.45;margin-bottom:4px}
+  .row-main p{font-size:12.5px;color:var(--sub);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .row-right{flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .row-right .money{font-size:14px;font-weight:800;color:#e8621f}
+  .row-right .time{font-size:11.5px;color:var(--sub2)}
+
+  /* ============ 拼车 ============ */
+  .ride-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .ride{padding:18px;display:block}
+  .ride-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .route{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;min-width:0}
+  .route .p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .route .arrow{color:var(--brand);font-weight:800;flex:none}
+  .seats{
+    margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:#0a9c6a;
+    background:#e6faf2;padding:4px 9px;border-radius:8px;
+  }
+  .ride-mid{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .pill{
+    font-size:12px;color:var(--sub);background:#f5f6fa;border-radius:8px;padding:4px 9px;
+  }
+  .pill b{color:var(--ink);font-weight:700}
+  .ride-bot,.team-bot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .line{display:block;height:0}
+
+  /* ============ 组队 ============ */
+  .team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .team{padding:18px;display:block}
+  .team-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .need{margin-left:auto;font-size:11.5px;font-weight:700;color:#6445e0;background:#f0ecff;padding:4px 9px;border-radius:8px}
+  .team h3{font-size:15px;font-weight:700;margin-bottom:6px}
+  .team p{font-size:12.5px;color:var(--sub);line-height:1.65;margin-bottom:14px}
+  .faces{display:flex;align-items:center}
+  .faces .avatar{margin-left:-6px;border:2px solid #fff}
+  .faces .avatar:first-child{margin-left:0}
+  .faces .more{font-size:11.5px;color:var(--sub2);margin-left:6px}
+
+  /* ============ 发布 CTA ============ */
+  .cta{
+    margin:24px 0 0;border-radius:26px;padding:46px 40px;
+    background:linear-gradient(120deg,#1b2a6b,#2f5bff 55%,#7c5cff);
+    color:#fff;display:flex;align-items:center;gap:32px;position:relative;overflow:hidden;
+  }
+  .cta::after{
+    content:"";position:absolute;right:-60px;top:-60px;width:280px;height:280px;
+    border-radius:50%;background:rgba(255,255,255,.09);
+  }
+  .cta::before{
+    content:"";position:absolute;right:80px;bottom:-90px;width:220px;height:220px;
+    border-radius:50%;background:rgba(255,255,255,.07);
+  }
+  .cta h2{font-size:28px;letter-spacing:-.6px;margin-bottom:8px;font-weight:800}
+  .cta p{font-size:14px;color:rgba(255,255,255,.78);max-width:520px;line-height:1.7}
+  .cta .btn{background:#fff;color:#1b2a6b;box-shadow:none;flex:none;margin-left:auto;position:relative;z-index:2}
+  .cta .btn:hover{background:#f0f3ff}
+
+  /* ============ 页脚 ============ */
+  footer{border-top:1px solid var(--line);background:#fff;margin-top:56px}
+  .foot-in{max-width:1180px;margin:0 auto;padding:34px 24px;display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+  .foot-in .logo{font-size:15px}
+  .foot-links{display:flex;gap:20px;font-size:13px;color:var(--sub)}
+  .foot-links a:hover{color:var(--ink)}
+  .copy{margin-left:auto;font-size:12px;color:var(--sub2)}
+
+  /* ============ 消息中心 ============ */
+  .nav-msg{
+    position:relative;display:flex;align-items:center;gap:6px;
+    padding:9px 13px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;font-size:13.5px;font-weight:600;color:var(--sub);transition:.18s;
+  }
+  .nav-msg:hover{color:var(--ink);border-color:#d8dced;background:#fafbff}
+  .nav-msg .badge{
+    position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;border-radius:9px;
+    background:#ff4d6d;color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;
+    padding:0 4px;border:2px solid #fff;
+  }
+  .nav-msg .badge.hide{display:none}
+  .msgbox{
+    width:100%;max-width:900px;height:min(660px,86vh);background:#fff;border-radius:22px;
+    display:grid;grid-template-columns:290px 1fr;overflow:hidden;
+    box-shadow:0 30px 80px rgba(18,20,26,.32);animation:pop .22s ease;
+  }
+  .msglist{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#fff}
+  .msglist-head{padding:18px 18px 12px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .msglist-head small{font-size:11px;color:#ff4d6d;font-weight:700;background:#ffeef1;padding:2px 7px;border-radius:6px}
+  .msg-items{overflow:auto;flex:1;padding:0 8px 12px}
+  .convo{display:flex;gap:10px;padding:11px 10px;border-radius:12px;cursor:pointer;transition:.15s;align-items:flex-start}
+  .convo:hover{background:#f7f8fc}
+  .convo.on{background:var(--brand-l)}
+  .convo .avatar{width:34px;height:34px;flex:none;font-size:13px}
+  .convo-main{flex:1;min-width:0}
+  .convo-main b{display:block;font-size:13.5px;font-weight:700;line-height:1.4}
+  .convo-main span{display:block;font-size:12px;color:var(--sub2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+  .convo .t{font-size:11px;color:var(--sub2);flex:none;padding-top:2px}
+  .convo .unread{width:7px;height:7px;border-radius:50%;background:#ff4d6d;flex:none;margin:6px 0 0 4px}
+  .chat{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fbfcff}
+  .chat-head{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);background:#fff;flex:none}
+  .chat-head b{font-size:14px;display:block;line-height:1.3}
+  .chat-head small{font-size:11.5px;color:var(--sub2);display:block;line-height:1.3}
+  .chat-head .x{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#f3f4f9;display:grid;place-items:center;color:var(--sub);font-size:15px}
+  .chat-head .x:hover{background:#e9ebf2;color:var(--ink)}
+  .chat-back{display:none;width:30px;height:30px;border-radius:50%;background:#f3f4f9;place-items:center;color:var(--sub)}
+  .chat-body{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+  .bubble{
+    max-width:76%;padding:9px 13px;border-radius:14px;font-size:13.5px;line-height:1.6;
+    background:#fff;border:1px solid var(--line);align-self:flex-start;word-break:break-word;
+  }
+  .bubble.me{align-self:flex-end;background:var(--brand);color:#fff;border-color:transparent}
+  .chat-empty{margin:auto;color:var(--sub2);font-size:13px;text-align:center;line-height:1.8}
+  .chat-input{display:flex;gap:10px;padding:12px 14px;border-top:1px solid var(--line);background:#fff;flex:none}
+  .chat-input input{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:#fafbff;font-size:13.5px}
+  .chat-input input:focus{border-color:#b9c8ff;background:#fff;box-shadow:0 0 0 4px rgba(47,91,255,.07)}
+
+  @media (max-width:760px){
+    .msgbox{grid-template-columns:1fr;height:88vh;border-radius:18px}
+    .msglist{display:none}
+    .msgbox.list-mode .msglist{display:flex}
+    .msgbox.list-mode .chat{display:none}
+    .chat-back{display:grid}
+  }
+
+  /* ============ 弹窗 ============ */
+  .overlay{
+    position:fixed;inset:0;z-index:100;background:rgba(18,20,26,.46);
+    backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:24px;
+  }
+  .overlay.show{display:flex}
+  .modal{
+    background:#fff;border-radius:22px;width:100%;max-width:560px;max-height:88vh;
+    overflow:auto;box-shadow:0 30px 80px rgba(18,20,26,.3);animation:pop .22s ease;
+  }
+  @keyframes pop{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+  .modal-head{
+    display:flex;align-items:center;gap:12px;padding:20px 22px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:#fff;border-radius:22px 22px 0 0;z-index:2;
+  }
+  .modal-head h3{font-size:17px;font-weight:800}
+  .modal-head .x{
+    margin-left:auto;width:30px;height:30px;border-radius:50%;background:#f3f4f9;
+    display:grid;place-items:center;font-size:16px;color:var(--sub);
+  }
+  .modal-head .x:hover{background:#e9ebf2;color:var(--ink)}
+  .modal-body{padding:20px 22px 22px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:7px}
+  .input,textarea.input,select.input{
+    width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+    background:#fafbff;transition:.18s;
+  }
+  .input:focus{border-color:#b9c8ff;background:#fff;box-shadow:0 0 0 4px rgba(47,91,255,.07)}
+  textarea.input{resize:vertical;min-height:76px;line-height:1.6}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{
+    flex:1;min-width:110px;border:1px solid var(--line);border-radius:12px;padding:10px;
+    font-size:13px;color:var(--sub);background:#fafbff;font-weight:600;transition:.18s;
+  }
+  .seg button.on{background:var(--brand-l);border-color:#b9c8ff;color:var(--brand)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+
+  /* 详情 */
+  .detail-hero{height:150px;display:grid;place-items:center;font-size:56px;border-radius:16px;margin-bottom:18px}
+  .detail h3{font-size:19px;font-weight:800;line-height:1.4;margin-bottom:8px}
+  .detail .price{font-size:24px;margin-bottom:12px}
+  .detail .p{font-size:13.5px;color:var(--sub);line-height:1.8;margin-bottom:16px;white-space:pre-line}
+  .kv{display:grid;grid-template-columns:86px 1fr;gap:8px 12px;font-size:13px;margin-bottom:18px}
+  .kv dt{color:var(--sub2)}
+  .kv dd{color:var(--ink)}
+  .detail-actions{display:flex;gap:10px}
+  .detail-actions .btn{flex:1}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:40px;transform:translate(-50%,20px);
+    background:rgba(18,20,26,.92);color:#fff;font-size:13.5px;padding:11px 20px;
+    border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:200;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .empty{
+    grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--sub2);
+    background:#fff;border:1px dashed var(--line);border-radius:16px;font-size:13.5px;
+  }
+
+  /* 悬浮发布按钮（移动端） */
+  .fab{
+    position:fixed;right:18px;bottom:22px;z-index:70;display:none;
+    width:54px;height:54px;border-radius:50%;background:var(--brand);color:#fff;
+    font-size:24px;box-shadow:0 12px 26px rgba(47,91,255,.4);
+  }
+
+  /* ============ 响应式 ============ */
+  @media (max-width:1024px){
+    .hero-in{grid-template-columns:1fr;gap:24px}
+    .hero-deco{display:none}
+    .hero h1{font-size:38px}
+    .grid{grid-template-columns:repeat(3,1fr)}
+    .entries{grid-template-columns:repeat(2,1fr)}
+    .nav-search{display:none}
+  }
+  @media (max-width:760px){
+    .nav-links{display:none}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .list,.ride-grid,.team-grid{grid-template-columns:1fr}
+    .hero h1{font-size:31px;letter-spacing:-.8px}
+    .hero p.lead{font-size:14.5px}
+    .hero-in{padding:40px 20px 44px}
+    .stats{gap:22px}
+    .stat b{font-size:20px}
+    .sec{padding:40px 0}
+    .sec-head h2{font-size:21px}
+    .sec-head .desc{display:none}
+    .cta{flex-direction:column;align-items:flex-start;padding:30px 24px;gap:18px}
+    .cta h2{font-size:22px}
+    .cta .btn{margin-left:0;width:100%}
+    .fab{display:grid;place-items:center}
+    .entries{grid-template-columns:1fr 1fr;gap:12px}
+    .entry{padding:16px}
+    .select{margin-left:0;width:100%}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 导航 ================= -->
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top">
+      <span class="logo-mark">📦</span>
+      <span>楼下集市</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#market">闲置出售</a>
+      <a href="#wanted">求购求助</a>
+      <a href="#carpool">下班拼车</a>
+      <a href="#team">求组队</a>
+    </nav>
+    <div class="nav-right">
+      <label class="nav-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="navSearch" type="text" placeholder="搜闲置、求助、拼车…">
+      </label>
+      <button class="nav-msg" id="openMsgs">
+        消息<span class="badge" id="msgBadge">3</span>
+      </button>
+      <button class="btn" data-open-pub>＋ 发布</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= Hero ================= -->
+<section class="hero" id="top">
+  <div class="hero-in">
+    <div>
+      <span class="eyebrow">🔒 同校实名认证 · 校内自提 · 0 服务费</span>
+      <h1>闲置有去处<br><em>同学在身边</em></h1>
+      <p class="lead">毕业季的旧书、换掉的键盘、临时缺的一节课笔记，还有下班回家的那段空车位——都在楼下集市里，一句话就能找到同校的人。</p>
+
+      <div class="hero-search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="heroSearch" type="text" placeholder="试试搜「显示器」「高数」「拼车到李村」">
+        <button class="btn" id="heroSearchBtn">搜索</button>
+      </div>
+
+      <div class="hero-tags">
+        <button class="hot-tag" data-jump="market">显示器</button>
+        <button class="hot-tag" data-jump="market">考研书</button>
+        <button class="hot-tag" data-jump="wanted">求带饭</button>
+        <button class="hot-tag" data-jump="carpool">李村拼车</button>
+        <button class="hot-tag" data-jump="team">羽毛球搭子</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b>12,480</b><span>在校认证用户</span></div>
+        <div class="stat"><b>386</b><span>今日新帖</span></div>
+        <div class="stat"><b>5,213</b><span>已完成交接</span></div>
+      </div>
+    </div>
+
+    <!-- 装饰卡片 -->
+    <div class="hero-deco" aria-hidden="true">
+      <div class="mini m1">
+        <div class="mtop">
+          <div class="mtile g1">📚</div>
+          <div><h4>考研数学全套</h4><div class="mmeta">海大 · 崂山</div></div>
+        </div>
+        <div class="mprice">¥35</div>
+      </div>
+      <div class="mini m2">
+        <div class="mtop">
+          <div class="mtile g3">🚗</div>
+          <div><h4>海尔路 → 李村</h4><div class="mmeta">今天 18:30 · 剩 2 位</div></div>
+        </div>
+        <div class="mprice">AA ¥15</div>
+      </div>
+      <div class="mini m3">
+        <div class="mtop">
+          <div class="mtile g4">🏸</div>
+          <div><h4>羽毛球双打搭子</h4><div class="mmeta">还差 3 人 · 今晚</div></div>
+        </div>
+        <div class="mprice" style="color:#6445e0">求组队</div>
+      </div>
+      <div class="float-badge"><span class="pulse"></span> 32 人正在逛</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 四大入口 ================= -->
+<div class="wrap">
+  <div class="entries">
+    <a class="entry" href="#market">
+      <span class="n">128 件在售</span>
+      <div class="ico g1">🛍️</div>
+      <h3>闲置出售</h3>
+      <p>教材、数码、家居，同校自提更省心</p>
+    </a>
+    <a class="entry" href="#wanted">
+      <span class="n">56 条求助</span>
+      <div class="ico g3">🙋</div>
+      <h3>求购 · 求助</h3>
+      <p>缺什么直接喊，同学常有闲置</p>
+    </a>
+    <a class="entry" href="#carpool">
+      <span class="n">19 条路线</span>
+      <div class="ico g2">🚗</div>
+      <h3>下班拼车</h3>
+      <p>实习通勤、周末回家，AA 更划算</p>
+    </a>
+    <a class="entry" href="#team">
+      <span class="n">24 个队伍</span>
+      <div class="ico g4">🤝</div>
+      <h3>求组队</h3>
+      <p>比赛、自习、运动、出游都能凑</p>
+    </a>
+  </div>
+</div>
+
+<!-- ================= 闲置出售 ================= -->
+<section class="sec" id="market">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>闲置出售</h2>
+      <span class="desc">同校面交，当天就能拿走</span>
+      <a class="more" href="#market" data-toast="已按最新发布时间排序">最新发布 →</a>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="marketChips">
+        <button class="chip on" data-cat="全部">全部</button>
+        <button class="chip" data-cat="教材书籍">教材书籍</button>
+        <button class="chip" data-cat="数码电子">数码电子</button>
+        <button class="chip" data-cat="家居生活">家居生活</button>
+        <button class="chip" data-cat="穿搭运动">穿搭运动</button>
+        <button class="chip" data-cat="出行工具">出行工具</button>
+      </div>
+      <select class="select" id="campusFilter">
+        <option value="全部">全部校区</option>
+        <option>海大 · 崂山</option>
+        <option>海大 · 鱼山</option>
+        <option>青大 · 浮山</option>
+        <option>青大 · 金家岭</option>
+        <option>青科大 · 崂山</option>
+        <option>山科大 · 青岛</option>
+        <option>青理工 · 市北</option>
+      </select>
+    </div>
+
+    <div class="grid" id="marketGrid"></div>
+  </div>
+</section>
+
+<!-- ================= 求购 · 求助 ================= -->
+<section class="sec" id="wanted" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>求购 · 求助</h2>
+      <span class="desc">喊一声，隔壁楼就有答案</span>
+      <a class="more" href="#wanted" data-open-pub data-preset="求助">我要发一条 →</a>
+    </div>
+    <div class="list" id="wantedList"></div>
+  </div>
+</section>
+
+<!-- ================= 下班拼车 ================= -->
+<section class="sec" id="carpool">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>下班拼车</h2>
+      <span class="desc">实习通勤 · 周末返家 · 机场火车站</span>
+      <a class="more" href="#carpool" data-open-pub data-preset="拼车">发布路线 →</a>
+    </div>
+    <div class="ride-grid" id="carpoolList"></div>
+  </div>
+</section>
+
+<!-- ================= 求组队 ================= -->
+<section class="sec" id="team" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>求组队</h2>
+      <span class="desc">比赛、自习、运动、出游，缺人就来</span>
+      <a class="more" href="#team" data-open-pub data-preset="组队">我要组队 →</a>
+    </div>
+    <div class="team-grid" id="teamList"></div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<div class="wrap">
+  <div class="cta">
+    <div>
+      <h2>有东西想出手？花 30 秒发个帖</h2>
+      <p>支持闲置、求购、求助、拼车、组队五种帖子。发布免费，校内成交，平台不收服务费。</p>
+    </div>
+    <button class="btn" data-open-pub>现在发布</button>
+  </div>
+</div>
+
+<!-- ================= 页脚 ================= -->
+<footer>
+  <div class="foot-in">
+    <a class="logo" href="#top"><span class="logo-mark" style="width:26px;height:26px;border-radius:8px;font-size:13px">📦</span><span>楼下集市</span></a>
+    <div class="foot-links">
+      <a href="#market">闲置出售</a>
+      <a href="#wanted">求购求助</a>
+      <a href="#carpool">拼车</a>
+      <a href="#team">组队</a>
+      <a href="#top">社区公约</a>
+    </div>
+    <div class="copy">设计稿 · 页面内帖子均为示例数据</div>
+  </div>
+</footer>
+
+<button class="fab" data-open-pub aria-label="发布">＋</button>
+
+<!-- ================= 发布弹窗 ================= -->
+<div class="overlay" id="pubOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>发布一条</h3>
+      <button class="x" data-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>帖子类型</label>
+        <div class="seg" id="pubType">
+          <button class="on" data-type="我要出闲置">我要出闲置</button>
+          <button data-type="求购">求购</button>
+          <button data-type="求助">求助</button>
+          <button data-type="拼车">拼车</button>
+          <button data-type="组队">组队</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>标题</label>
+        <input class="input" id="pubTitle" placeholder="例如：毕业出 显示器 27 寸，宿舍自提">
+      </div>
+
+      <div class="field">
+        <label>描述</label>
+        <textarea class="input" id="pubDesc" placeholder="成色、使用时长、交易方式、可约时间…写清楚更容易成交"></textarea>
+      </div>
+
+      <div class="field" id="priceField">
+        <label>价格（元）</label>
+        <input class="input" id="pubPrice" type="number" min="0" placeholder="0 表示免费送">
+      </div>
+
+      <div class="two" id="rideFields" style="display:none">
+        <div class="field">
+          <label>出发地</label>
+          <input class="input" id="pubFrom" placeholder="如：崂山 · 海尔路">
+        </div>
+        <div class="field">
+          <label>目的地</label>
+          <input class="input" id="pubTo" placeholder="如：李沧 · 李村">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>联系方式（选填，仅认证同学可见）</label>
+        <input class="input" id="pubContact" placeholder="微信号 / 手机号">
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn ghost" data-close>取消</button>
+        <button class="btn" id="pubSubmit">发布</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 详情弹窗 ================= -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="detailTitle">帖子详情</h3>
+      <button class="x" data-close>✕</button>
+    </div>
+    <div class="modal-body detail" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- ================= 消息中心 ================= -->
+<div class="overlay" id="msgOverlay">
+  <div class="msgbox" id="msgBox">
+    <div class="msglist">
+      <div class="msglist-head">消息 <small id="msgUnreadTip">3 条未读</small></div>
+      <div class="msg-items" id="msgItems"></div>
+    </div>
+    <div class="chat">
+      <div class="chat-head">
+        <button class="chat-back" id="chatBack">‹</button>
+        <span class="avatar" id="chatAv">鹿</span>
+        <div style="min-width:0">
+          <b id="chatName">小鹿</b>
+          <small id="chatItem">关于：考研数学全套</small>
+        </div>
+        <button class="x" data-close>✕</button>
+      </div>
+      <div class="chat-body" id="chatBody"></div>
+      <div class="chat-input">
+        <input id="chatInput" type="text" placeholder="发条消息…（回车发送）">
+        <button class="btn" id="chatSend">发送</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ 示例数据 ============ */
+  var items = [
+    {id:'m1', emoji:'📚', g:'g1', cat:'教材书籍', title:'考研数学全套：张宇18讲+1000题+历年真题，九成新', price:35, old:96, campus:'海大 · 崂山', user:'小鹿', av:'', time:'2 小时前',
+     desc:'去年考研用的全套，笔迹少部分在书上，答案册全新。\n宿舍楼下自提，可小刀。'},
+    {id:'m2', emoji:'⌨️', g:'g6', cat:'数码电子', title:'罗技 K380 蓝牙键盘 + 鼠标套装，几乎没用过', price:120, old:249, campus:'青大 · 浮山', user:'阿泽', av:'a2', time:'5 小时前',
+     desc:'买来配平板，结果一直吃灰，键盘无划痕。\n可约在图书馆门口面交。'},
+    {id:'m3', emoji:'🪑', g:'g3', cat:'家居生活', title:'人体工学椅，毕业急出，可拆开搬走', price:180, old:459, campus:'青科大 · 崂山', user:'老K', av:'a3', time:'1 天前',
+     desc:'坐了两年，气压杆正常，无破损。\n需要自己搬（可拆），我这有工具。'},
+    {id:'m4', emoji:'👟', g:'g5', cat:'穿搭运动', title:'全新未拆 空军一号 42 码，买错码数', price:420, old:899, campus:'山科大 · 青岛', user:'小林', av:'a4', time:'3 小时前',
+     desc:'专柜入，鞋盒完好，尺码不合适懒得退。\n只接受当面验货。'},
+    {id:'m5', emoji:'🚲', g:'g2', cat:'出行工具', title:'捷安特通勤车，带车锁和车筐', price:260, old:680, campus:'青理工 · 市北', user:'大鹏', av:'', time:'2 天前',
+     desc:'骑了一年，链条上个月刚换。\n校内可骑走，送 U 型锁。'},
+    {id:'m6', emoji:'🎧', g:'g6', cat:'数码电子', title:'索尼 WH-1000XM4 降噪耳机，配件齐全', price:780, old:2299, campus:'海大 · 鱼山', user:'栗子', av:'a2', time:'6 小时前',
+     desc:'2023 年购，耳罩无脱皮，降噪正常。\n带原装收纳包和线材。'},
+    {id:'m7', emoji:'🍳', g:'g3', cat:'家居生活', title:'电磁炉 + 小锅一套，宿舍做饭神器', price:60, old:158, campus:'青大 · 金家岭', user:'阿May', av:'a3', time:'1 天前',
+     desc:'用了半学期，功能正常，锅有不粘涂层。\n宿管查房前请自行收好：）'},
+    {id:'m8', emoji:'📷', g:'g5', cat:'数码电子', title:'佳能 200D 二代套机，快门数 8000 左右', price:2800, old:4299, campus:'青科大 · 崂山', user:'光圈', av:'a4', time:'4 天前',
+     desc:'平时拍vlog用，镜头无霉无雾，带相机包和两块电池。\n可当面验机、试拍。'}
+  ];
+
+  var wants = [
+    {id:'w1', type:'求购', title:'求购《数据结构》严蔚敏版，有笔记更好', price:20, campus:'海大 · 崂山', time:'30 分钟前',
+     desc:'下周要开课，图书馆借不到，二手的就行，笔记多点更好。'},
+    {id:'w2', type:'求助', title:'明天上午有人从崂山去市北吗？帮带一份纸质材料', price:20, campus:'青大 · 浮山', time:'1 小时前',
+     desc:'材料在崂山校区门卫处，需要送到市北实习单位前台，有偿 20 元，谢谢！'},
+    {id:'w3', type:'求购', title:'宿舍小型冰箱，能制冷就行，越便宜越好', price:200, campus:'山科大 · 青岛', time:'3 小时前',
+     desc:'宿舍四个人凑钱买，二手可接受，能帮忙搬更好。'},
+    {id:'w4', type:'求助', title:'谁会修笔记本风扇？开机声音特别大', price:0, campus:'青理工 · 市北', time:'昨天',
+     desc:'清灰应该就能好，但我没工具也不敢拆，有偿面议，请喝奶茶也行。'}
+  ];
+
+  var rides = [
+    {id:'c1', from:'崂山 · 海尔路', to:'李沧 · 李村', when:'今天 18:30', seats:2, fee:'AA 15 元/人', tag:'工作日固定', user:'老周', av:'', note:'实习下班固定路线，走海尔路—黑龙江路，可顺路捎到李村公园。'},
+    {id:'c2', from:'市南 · 香港中路', to:'城阳 · 正阳路', when:'今天 19:00', seats:1, fee:'AA 20 元/人', tag:'可带行李', user:'Kevin', av:'a4', note:'周五回城阳家里，后备箱能放两个行李箱。'},
+    {id:'c3', from:'西海岸 · 长江路', to:'市北 · 台东', when:'明天 07:30', seats:3, fee:'AA 12 元/人', tag:'早班', user:'小鱼', av:'a3', note:'早上要去台东面试，一起走可以分摊过路费，隧道不堵。'},
+    {id:'c4', from:'高新区 · 创业大厦', to:'李沧 · 万达', when:'工作日 18:15', seats:2, fee:'AA 10 元/人', tag:'长期拼', user:'大川', av:'a2', note:'公司在创业大厦，长期拼车，稳定上下班，可以互相等 10 分钟。'}
+  ];
+
+  var teams = [
+    {id:'t1', kind:'比赛', title:'蓝桥杯省赛，缺一个肯刷题的队友', need:1, campus:'青大 · 浮山', user:'陈同学', av:'', desc:'目前两个人，都会 C++，想冲省一。每周固定两次线上刷题，暑假可以一起泡机房。'},
+    {id:'t2', kind:'运动', title:'周末羽毛球双打，缺搭子，水平入门即可', need:3, campus:'海大 · 崂山', user:'阿凯', av:'a3', desc:'每周六下午体育馆，场地我已经订好了，AA 场地费。主要是想找人一起打，别太卷。'},
+    {id:'t3', kind:'项目', title:'大创项目找会剪视频 / 做 PPT 的同学', need:1, campus:'青科大 · 崂山', user:'木木', av:'a2', desc:'项目是校园二手交易平台（有点巧），技术我来写，缺一个能把展示做漂亮的人。'},
+    {id:'t4', kind:'出游', title:'周末去崂山徒步，4 人小队还差 2 个', need:2, campus:'海大 · 崂山', user:'山风', av:'a4', desc:'周六早上出发，走北九水线路，全程大概 6 小时，装备自理，费用 AA。'}
+  ];
+
+  var favorites = {};
+  try { favorites = JSON.parse(localStorage.getItem('lxj_fav') || '{}'); } catch(e){ favorites = {}; }
+
+  /* ============ 工具 ============ */
+  var $ = function(s, el){ return (el || document).querySelector(s); };
+  var $$ = function(s, el){ return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  var toastTimer;
+  function toast(msg){
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2000);
+  }
+  function money(n){
+    if (n === 0 || n === '0') return '免费送';
+    return '¥' + n;
+  }
+
+  /* ============ 渲染：闲置 ============ */
+  var marketState = { cat:'全部', campus:'全部', kw:'' };
+
+  function renderMarket(){
+    var box = $('#marketGrid');
+    var list = items.filter(function(it){
+      if (marketState.cat !== '全部' && it.cat !== marketState.cat) return false;
+      if (marketState.campus !== '全部' && it.campus !== marketState.campus) return false;
+      if (marketState.kw){
+        var k = marketState.kw.toLowerCase();
+        if ((it.title + it.desc + it.campus + it.cat).toLowerCase().indexOf(k) < 0) return false;
+      }
+      return true;
+    });
+
+    if (!list.length){
+      box.innerHTML = '<div class="empty">这个条件下暂时没有帖子，换个关键词或分类试试</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(it){
+      var on = favorites[it.id] ? ' on' : '';
+      var heart = favorites[it.id] ? '♥' : '♡';
+      return '<article class="card item" data-id="'+it.id+'">' +
+        '<div class="thumb '+it.g+'"><span>'+it.emoji+'</span>' +
+          '<button class="fav'+on+'" data-fav="'+it.id+'" aria-label="收藏">'+heart+'</button>' +
+        '</div>' +
+        '<div class="cbody">' +
+          '<h3>'+esc(it.title)+'</h3>' +
+          '<div class="price">'+money(it.price)+(it.old ? '<s>¥'+it.old+'</s>' : '')+'</div>' +
+          '<div class="meta"><span>'+esc(it.campus)+'</span><span class="dot"></span><span>'+esc(it.time)+'</span></div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* ============ 渲染：求购求助 ============ */
+  function renderWanted(){
+    var box = $('#wantedList');
+    var kw = marketState.kw.toLowerCase();
+    var list = wants.filter(function(w){
+      if (!kw) return true;
+      return (w.title + w.desc + w.campus).toLowerCase().indexOf(kw) >= 0;
+    });
+    if (!list.length){
+      box.innerHTML = '<div class="empty">没有匹配的求助帖</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(w){
+      var cls = w.type === '求助' ? 't-help' : 't-want';
+      return '<article class="row" data-want="'+w.id+'">' +
+        '<span class="tag '+cls+'">'+w.type+'</span>' +
+        '<div class="row-main"><h3>'+esc(w.title)+'</h3><p>'+esc(w.desc)+'</p></div>' +
+        '<div class="row-right">' +
+          '<span class="money">'+(w.price ? '预算 ¥'+w.price : '有偿面议')+'</span>' +
+          '<span class="time">'+esc(w.campus)+' · '+esc(w.time)+'</span>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* ============ 渲染：拼车 ============ */
+  function renderCarpool(){
+    var box = $('#carpoolList');
+    box.innerHTML = rides.map(function(r){
+      return '<article class="card ride" data-ride="'+r.id+'">' +
+        '<div class="ride-top">' +
+          '<div class="route"><span class="p">'+esc(r.from)+'</span><span class="arrow">→</span><span class="p">'+esc(r.to)+'</span></div>' +
+          '<span class="seats">剩 '+r.seats+' 位</span>' +
+        '</div>' +
+        '<div class="ride-mid">' +
+          '<span class="pill"><b>'+esc(r.when)+'</b></span>' +
+          '<span class="pill">'+esc(r.fee)+'</span>' +
+          '<span class="pill">'+esc(r.tag)+'</span>' +
+        '</div>' +
+        '<div class="ride-bot">' +
+          '<div class="who"><span class="avatar '+r.av+'">'+r.user.slice(0,1)+'</span>'+esc(r.user)+' · 已实名</div>' +
+          '<button class="btn sm" data-join="ride">加入</button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* ============ 渲染：组队 ============ */
+  function renderTeam(){
+    var box = $('#teamList');
+    box.innerHTML = teams.map(function(t){
+      return '<article class="card team" data-team="'+t.id+'">' +
+        '<div class="team-top"><span class="tag t-team">'+esc(t.kind)+'</span><span class="need">还差 '+t.need+' 人</span></div>' +
+        '<h3>'+esc(t.title)+'</h3>' +
+        '<p>'+esc(t.desc)+'</p>' +
+        '<div class="team-bot">' +
+          '<div class="who"><span class="avatar '+t.av+'">'+t.user.slice(0,1)+'</span>'+esc(t.user)+' · '+esc(t.campus)+'</div>' +
+          '<button class="btn sm" data-join="team">申请加入</button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  renderMarket(); renderWanted(); renderCarpool(); renderTeam();
+
+  /* ============ 交互：筛选 ============ */
+  $('#marketChips').addEventListener('click', function(e){
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    $$('#marketChips .chip').forEach(function(c){ c.classList.remove('on'); });
+    b.classList.add('on');
+    marketState.cat = b.dataset.cat;
+    renderMarket();
+  });
+  $('#campusFilter').addEventListener('change', function(e){
+    marketState.campus = e.target.value;
+    renderMarket();
+  });
+
+  /* ============ 交互：收藏 ============ */
+  $('#marketGrid').addEventListener('click', function(e){
+    var fav = e.target.closest('[data-fav]');
+    if (fav){
+      e.stopPropagation();
+      var id = fav.dataset.fav;
+      if (favorites[id]) { delete favorites[id]; } else { favorites[id] = 1; }
+      try { localStorage.setItem('lxj_fav', JSON.stringify(favorites)); } catch(err){}
+      renderMarket();
+      toast(favorites[id] ? '已收藏，可在「我的」查看' : '已取消收藏');
+      return;
+    }
+    var card = e.target.closest('.item');
+    if (card) openItem(card.dataset.id);
+  });
+
+  /* ============ 详情 ============ */
+  function openItem(id){
+    var it = items.filter(function(x){ return x.id === id; })[0];
+    if (!it) return;
+    $('#detailTitle').textContent = '闲置详情';
+    $('#detailBody').innerHTML =
+      '<div class="detail-hero '+it.g+'">'+it.emoji+'</div>' +
+      '<h3>'+esc(it.title)+'</h3>' +
+      '<div class="price">'+money(it.price)+(it.old?'<s>¥'+it.old+'</s>':'')+'</div>' +
+      '<p class="p">'+esc(it.desc)+'</p>' +
+      '<dl class="kv">' +
+        '<dt>分类</dt><dd>'+esc(it.cat)+'</dd>' +
+        '<dt>校区</dt><dd>'+esc(it.campus)+'</dd>' +
+        '<dt>发布人</dt><dd>'+esc(it.user)+' · 已实名</dd>' +
+        '<dt>发布时间</dt><dd>'+esc(it.time)+'</dd>' +
+        '<dt>交易方式</dt><dd>校内面交，支持验货</dd>' +
+      '</dl>' +
+      '<div class="detail-actions">' +
+        '<button class="btn ghost" data-toast="已收藏，方便回来看">收藏</button>' +
+        '<button class="btn" data-msg-name="'+esc(it.user)+'" data-msg-item="'+esc(it.title)+'">我想要 · 私信</button>' +
+      '</div>';
+    $('#detailOverlay').classList.add('show');
+  }
+
+  $('#wantedList').addEventListener('click', function(e){
+    var row = e.target.closest('[data-want]');
+    if (!row) return;
+    var w = wants.filter(function(x){ return x.id === row.dataset.want; })[0];
+    if (!w) return;
+    $('#detailTitle').textContent = w.type + '详情';
+    $('#detailBody').innerHTML =
+      '<h3>'+esc(w.title)+'</h3>' +
+      '<div class="price" style="margin-bottom:14px">'+(w.price ? '预算 ¥'+w.price : '有偿面议')+'</div>' +
+      '<p class="p">'+esc(w.desc)+'</p>' +
+      '<dl class="kv"><dt>校区</dt><dd>'+esc(w.campus)+'</dd><dt>发布时间</dt><dd>'+esc(w.time)+'</dd><dt>状态</dt><dd>进行中</dd></dl>' +
+      '<div class="detail-actions">' +
+        '<button class="btn ghost" data-toast="已收藏">收藏</button>' +
+        '<button class="btn" data-msg-name="'+esc(w.type === '求助' ? '求助发布者' : '求购发布者')+'" data-msg-item="'+esc(w.title)+'">'+ (w.type === '求助' ? '我来帮忙' : '我有这个') +'</button>' +
+      '</div>';
+    $('#detailOverlay').classList.add('show');
+  });
+
+  $('#carpoolList').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-join="ride"]');
+    if (btn){ e.stopPropagation(); toast('已申请加入，车主确认后会拉你进临时群'); return; }
+    var card = e.target.closest('[data-ride]');
+    if (!card) return;
+    var r = rides.filter(function(x){ return x.id === card.dataset.ride; })[0];
+    if (!r) return;
+    $('#detailTitle').textContent = '拼车详情';
+    $('#detailBody').innerHTML =
+      '<h3>'+esc(r.from)+' → '+esc(r.to)+'</h3>' +
+      '<p class="p">'+esc(r.note)+'</p>' +
+      '<dl class="kv">' +
+        '<dt>出发时间</dt><dd>'+esc(r.when)+'</dd>' +
+        '<dt>剩余座位</dt><dd>'+r.seats+' 位</dd>' +
+        '<dt>费用</dt><dd>'+esc(r.fee)+'</dd>' +
+        '<dt>车主</dt><dd>'+esc(r.user)+' · 已实名</dd>' +
+        '<dt>备注</dt><dd>'+esc(r.tag)+'</dd>' +
+      '</dl>' +
+      '<div class="detail-actions">' +
+        '<button class="btn ghost" data-toast="已收藏这条路线">关注路线</button>' +
+        '<button class="btn" data-msg-name="'+esc(r.user)+'" data-msg-item="'+esc('拼车 '+r.from+' → '+r.to)+'">申请同行</button>' +
+      '</div>';
+    $('#detailOverlay').classList.add('show');
+  });
+
+  $('#teamList').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-join="team"]');
+    if (btn){ e.stopPropagation(); toast('申请已发送，队长同意后你会收到通知'); return; }
+    var card = e.target.closest('[data-team]');
+    if (!card) return;
+    var t = teams.filter(function(x){ return x.id === card.dataset.team; })[0];
+    if (!t) return;
+    $('#detailTitle').textContent = '组队详情';
+    $('#detailBody').innerHTML =
+      '<h3>'+esc(t.title)+'</h3>' +
+      '<p class="p">'+esc(t.desc)+'</p>' +
+      '<dl class="kv">' +
+        '<dt>类型</dt><dd>'+esc(t.kind)+'</dd>' +
+        '<dt>还缺</dt><dd>'+t.need+' 人</dd>' +
+        '<dt>发起人</dt><dd>'+esc(t.user)+' · '+esc(t.campus)+'</dd>' +
+        '<dt>加入方式</dt><dd>发送申请，队长审核后进群</dd>' +
+      '</dl>' +
+      '<div class="detail-actions">' +
+        '<button class="btn ghost" data-toast="已收藏">收藏</button>' +
+        '<button class="btn" data-msg-name="'+esc(t.user)+'" data-msg-item="'+esc(t.title)+'">申请加入</button>' +
+      '</div>';
+    $('#detailOverlay').classList.add('show');
+  });
+
+  /* ============ 搜索 ============ */
+  function doSearch(kw){
+    marketState.kw = (kw || '').trim();
+    renderMarket(); renderWanted();
+    var target = $('#market');
+    if (target) target.scrollIntoView({behavior:'smooth', block:'start'});
+    if (!marketState.kw) return;
+    toast('已筛选出包含「' + marketState.kw + '」的帖子');
+  }
+  $('#heroSearchBtn').addEventListener('click', function(){ doSearch($('#heroSearch').value); });
+  $('#heroSearch').addEventListener('keydown', function(e){ if (e.key === 'Enter') doSearch(this.value); });
+  $('#navSearch').addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ $('#heroSearch').value = this.value; doSearch(this.value); }
+  });
+
+  document.addEventListener('click', function(e){
+    var j = e.target.closest('[data-jump]');
+    if (j){
+      var sec = document.getElementById(j.dataset.jump);
+      if (sec) sec.scrollIntoView({behavior:'smooth'});
+    }
+  });
+
+  /* ============ 弹窗控制 ============ */
+  var pubType = '我要出闲置';
+
+  function syncPubFields(){
+    var isRide = pubType === '拼车';
+    $('#rideFields').style.display = isRide ? 'grid' : 'none';
+    $('#priceField').style.display = (pubType === '组队') ? 'none' : 'block';
+    var label = $('#priceField').querySelector('label');
+    if (label){
+      label.textContent = pubType === '求购' ? '预算（元）' : (pubType === '拼车' ? 'AA 费用（元/人）' : '价格（元）');
+    }
+  }
+  syncPubFields();
+
+  $('#pubType').addEventListener('click', function(e){
+    var b = e.target.closest('[data-type]');
+    if (!b) return;
+    $$('#pubType button').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    pubType = b.dataset.type;
+    syncPubFields();
+  });
+
+  function openPub(preset){
+    if (preset){
+      var b = $('#pubType').querySelector('[data-type="'+preset+'"]');
+      if (b) b.click();
+    }
+    $('#pubOverlay').classList.add('show');
+  }
+  document.addEventListener('click', function(e){
+    if (e.target.closest('[data-open-pub]')){
+      e.preventDefault();
+      openPub(e.target.closest('[data-open-pub]').dataset.preset || '');
+    }
+    if (e.target.closest('[data-close]')){
+      var ov = e.target.closest('.overlay');
+      if (ov) ov.classList.remove('show');
+    }
+    if (e.target.classList && e.target.classList.contains('overlay')){
+      e.target.classList.remove('show');
+    }
+    var t = e.target.closest('[data-toast]');
+    if (t && !t.closest('[data-open-pub]')) toast(t.dataset.toast);
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){ $$('.overlay.show').forEach(function(o){ o.classList.remove('show'); }); }
+  });
+
+  /* ============ 消息中心 ============ */
+  var convos = [
+    {id:'v1', name:'小鹿', av:'', item:'考研数学全套', time:'12:04', unread:1, msgs:[
+      {f:'me', t:'同学你好，《考研数学全套》还在吗？'},
+      {f:'them', t:'还在的，18 讲和 1000 题都有，笔记主要在第三章'},
+      {f:'me', t:'30 能出吗？我今天下午就能去崂山拿'},
+      {f:'them', t:'32 吧，题库那本基本全新。下午 4 点图书馆门口？'}
+    ]},
+    {id:'v2', name:'老周', av:'a3', item:'拼车 崂山 · 海尔路 → 李沧 · 李村', time:'10:20', unread:2, msgs:[
+      {f:'them', t:'看到你申请同行了，今天 18:30 海尔路地铁站 B 口集合'},
+      {f:'me', t:'好的，我到 B 口等'},
+      {f:'them', t:'车是白色朗逸，尾号 308，到了我给你发消息'},
+      {f:'them', t:'对了，费用 AA 15，上车扫码就行'}
+    ]},
+    {id:'v3', name:'陈同学', av:'a2', item:'组队 蓝桥杯省赛', time:'昨天', unread:0, msgs:[
+      {f:'them', t:'看你简历写过 C++，有兴趣一起冲省一吗？'},
+      {f:'me', t:'可以聊聊，你们现在几个人？'},
+      {f:'them', t:'两个，每周固定两次线上刷题，暑假可以泡机房'}
+    ]}
+  ];
+
+  var activeConvo = null;
+  var replyPool = ['好，我看看时间，稍后回你', '行，那就这么定', '收到！我这边随时可以', '稍等，我确认一下再回你'];
+  var replyIdx = 0;
+
+  function totalUnread(){
+    return convos.reduce(function(s, c){ return s + (c.unread || 0); }, 0);
+  }
+  function updateBadge(){
+    var n = totalUnread();
+    var b = $('#msgBadge');
+    b.textContent = n;
+    if (n > 0) { b.classList.remove('hide'); } else { b.classList.add('hide'); }
+    $('#msgUnreadTip').textContent = n > 0 ? (n + ' 条未读') : '全部已读';
+  }
+
+  function renderConvos(){
+    $('#msgItems').innerHTML = convos.map(function(c){
+      var last = c.msgs.length ? c.msgs[c.msgs.length - 1].t : '';
+      return '<div class="convo' + (activeConvo === c.id ? ' on' : '') + '" data-convo="' + c.id + '">' +
+        '<span class="avatar ' + c.av + '">' + esc(c.name.slice(0,1)) + '</span>' +
+        '<div class="convo-main"><b>' + esc(c.name) + '</b><span>' + esc(last) + '</span></div>' +
+        (c.unread ? '<span class="unread"></span>' : '') +
+        '<span class="t">' + esc(c.time) + '</span>' +
+      '</div>';
+    }).join('');
+    updateBadge();
+  }
+
+  function renderChat(){
+    var c = convos.filter(function(x){ return x.id === activeConvo; })[0];
+    var box = $('#chatBody');
+    if (!c){
+      $('#chatName').textContent = '消息';
+      $('#chatItem').textContent = '选一个对话开始聊';
+      $('#chatAv').textContent = '·';
+      box.innerHTML = '<div class="chat-empty">左边选一个对话<br>或者点任意帖子里的「私信」</div>';
+      return;
+    }
+    $('#chatName').textContent = c.name;
+    $('#chatItem').textContent = '关于：' + c.item;
+    $('#chatAv').textContent = c.name.slice(0,1);
+    $('#chatAv').className = 'avatar ' + c.av;
+    box.innerHTML = c.msgs.map(function(m){
+      return '<div class="bubble' + (m.f === 'me' ? ' me' : '') + '">' + esc(m.t) + '</div>';
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function openConvo(id){
+    activeConvo = id;
+    var c = convos.filter(function(x){ return x.id === id; })[0];
+    if (c) c.unread = 0;
+    var mb = $('#msgBox');
+    if (mb) mb.classList.remove('list-mode');
+    renderConvos(); renderChat();
+  }
+
+  function openMsgs(){
+    if (!activeConvo && convos.length) activeConvo = convos[0].id;
+    var mb = $('#msgBox');
+    if (window.innerWidth <= 760){ mb.classList.add('list-mode'); } else { mb.classList.remove('list-mode'); }
+    renderConvos(); renderChat();
+    $('#msgOverlay').classList.add('show');
+  }
+
+  function openMsgFor(name, itemTitle){
+    var c = convos.filter(function(x){ return x.name === name && x.item === itemTitle; })[0];
+    if (!c){
+      c = convos.filter(function(x){ return x.name === name; })[0];
+    }
+    if (!c){
+      c = {id:'v' + Date.now(), name: name, av:'a4', item: itemTitle, time:'刚刚', unread:0, msgs:[
+        {f:'them', t:'在的，你想问哪方面？'}
+      ]};
+      convos.unshift(c);
+    }
+    openConvo(c.id);
+    $('#msgOverlay').classList.add('show');
+    $('#detailOverlay').classList.remove('show');
+    setTimeout(function(){ var i = $('#chatInput'); if (i) i.focus(); }, 120);
+  }
+
+  $('#openMsgs').addEventListener('click', openMsgs);
+
+  $('#msgItems').addEventListener('click', function(e){
+    var el = e.target.closest('[data-convo]');
+    if (el) openConvo(el.dataset.convo);
+  });
+
+  document.addEventListener('click', function(e){
+    var m = e.target.closest('[data-msg-name]');
+    if (m){ openMsgFor(m.dataset.msgName, m.dataset.msgItem); }
+  });
+
+  function sendMsg(){
+    var input = $('#chatInput');
+    var text = input.value.trim();
+    var c = convos.filter(function(x){ return x.id === activeConvo; })[0];
+    if (!text) return;
+    if (!c){
+      toast('先选一个对话');
+      return;
+    }
+    c.msgs.push({f:'me', t: text});
+    c.time = '刚刚';
+    input.value = '';
+    renderConvos(); renderChat();
+    var target = c;
+    setTimeout(function(){
+      target.msgs.push({f:'them', t: replyPool[replyIdx++ % replyPool.length]});
+      if (activeConvo === target.id) renderChat();
+      renderConvos();
+    }, 900);
+  }
+  $('#chatSend').addEventListener('click', sendMsg);
+  $('#chatInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') sendMsg(); });
+  $('#chatBack').addEventListener('click', function(){
+    $('#msgBox').classList.add('list-mode');
+  });
+
+  renderConvos();
+
+  /* ============ 发布 ============ */
+  $('#pubSubmit').addEventListener('click', function(){
+    var title = $('#pubTitle').value.trim();
+    var desc = $('#pubDesc').value.trim();
+    var campus = '校内';
+    var price = parseInt($('#pubPrice').value, 10);
+    if (!title){ toast('先写个标题吧'); $('#pubTitle').focus(); return; }
+    if (isNaN(price)) price = 0;
+
+    if (pubType === '我要出闲置'){
+      items.unshift({
+        id:'n' + Date.now(), emoji:'🆕', g:'g1', cat:'教材书籍',
+        title: title, price: price, old:0, campus: campus,
+        user:'我', av:'a3', time:'刚刚',
+        desc: desc || '（作者没写详细描述）'
+      });
+      marketState.cat = '全部'; marketState.campus = '全部'; marketState.kw = '';
+      $$('#marketChips .chip').forEach(function(c){ c.classList.toggle('on', c.dataset.cat === '全部'); });
+      $('#campusFilter').value = '全部';
+      renderMarket();
+      toast('发布成功，已出现在「闲置出售」第一位');
+      $('#market').scrollIntoView({behavior:'smooth'});
+    } else if (pubType === '求购' || pubType === '求助'){
+      wants.unshift({
+        id:'n' + Date.now(), type: pubType, title: title, price: price,
+        campus: campus, time:'刚刚', desc: desc || '（作者没写详细描述）'
+      });
+      renderWanted();
+      toast('已发布到「求购 · 求助」');
+      $('#wanted').scrollIntoView({behavior:'smooth'});
+    } else if (pubType === '拼车'){
+      rides.unshift({
+        id:'n' + Date.now(), from: $('#pubFrom').value.trim() || '校内',
+        to: $('#pubTo').value.trim() || '待定', when:'今天 18:30',
+        seats: 2, fee:'AA ' + (price || 10) + ' 元/人', tag:'新发布',
+        user:'我', av:'a3', note: desc || '（作者没写备注）'
+      });
+      renderCarpool();
+      toast('拼车路线已发布');
+      $('#carpool').scrollIntoView({behavior:'smooth'});
+    } else {
+      teams.unshift({
+        id:'n' + Date.now(), kind:'项目', title: title, need: 1,
+        campus: campus, user:'我', av:'a3',
+        desc: desc || '（作者没写详细说明）'
+      });
+      renderTeam();
+      toast('组队帖已发布');
+      $('#team').scrollIntoView({behavior:'smooth'});
+    }
+
+    $('#pubOverlay').classList.remove('show');
+    $('#pubTitle').value = ''; $('#pubDesc').value = ''; $('#pubPrice').value = '';
+    $('#pubContact').value = ''; $('#pubFrom').value = ''; $('#pubTo').value = '';
+  });
+
+})();
+</script>
+</body>
+</html>
